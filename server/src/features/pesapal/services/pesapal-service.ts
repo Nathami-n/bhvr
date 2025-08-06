@@ -18,6 +18,7 @@ export class PesaPalService {
         const response = await axios.post(
             `${this.baseUrl}/api/Auth/RequestToken`,
             {
+
                 consumer_key: this.key,
                 consumer_secret: this.secret,
             },
@@ -32,7 +33,33 @@ export class PesaPalService {
 
         return res.token;
 
-
     }
 
+    async createOrder(order: any): Promise<any> {
+        const token = await this.getToken();
+
+        console.log("token", token);
+
+        const res = await fetch(`${this.baseUrl}/Transactions/SubmitOrderRequest`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(order),
+        });
+        
+        return res.json();
+    }
+
+    async getTransactionStatus(orderTrackingId: string): Promise<any> {
+        const token = await this.getToken();
+        const res = await fetch(
+            `${this.baseUrl}/Transactions/GetTransactionStatus?orderTrackingId=${orderTrackingId}`,
+            {
+                headers: { Authorization: `Bearer ${token}` },
+            }
+        );
+        return res.json();
+    }
 }
